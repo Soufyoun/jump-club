@@ -174,12 +174,12 @@ async function fillMC({ pdfDoc, childName, activity, startDate, endDate, amount 
 
     // "Signature :" (à droite de Date)
     if (signImage) {
-        page.drawImage(signImage, { x: 370, y: 200, width: 170, height: 40 });
+        page.drawImage(signImage, { x: 350, y: 190, width: 200, height: 130 });
     }
 
     // "Cachet du responsable" (grande boîte en bas)
     if (cachetImage) {
-        page.drawImage(cachetImage, { x: 50, y: 145, width: 200, height: 60 });
+        page.drawImage(cachetImage, { x: 40, y: 120, width: 250, height: 90 });
     }
 }
 
