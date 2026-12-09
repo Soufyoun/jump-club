@@ -97,6 +97,13 @@ function getPrice(activity, period) {
         'stage-go-uccle': 110,
     };
     if (!activity || !period) return 0;
+    // Prix spéciaux : Uccle, Noël semaine 2 uniquement
+    const specialPrices = {
+        'noel-s2': { 'stage-start-uccle': 70, 'stage-boost-uccle': 80 },
+    };
+    if (specialPrices[period] && specialPrices[period][activity]) {
+        return specialPrices[period][activity];
+    }
     const base = basePrices[activity] || 0;
     return period.endsWith('-2sem') ? base * 2 : base;
 }

@@ -2917,3 +2917,9 @@ img { max-width: 100%; height: auto; display: block; }
     height: auto;
     opacity: 0.85;
 }
+
+.tab-group-promo {
+    margin: -4px 0 12px;
+    font-size: 0.9rem;
+    color: #e8590c;
+}
