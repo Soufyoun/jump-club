@@ -21,6 +21,9 @@ module.exports = async (req, res) => {
         'natation-molenbeek__dore': 7,
         'natation-molenbeek__rouge': 8,
         'natation-molenbeek__vert': 8,
+        'natation-ixelles__debutant': 7,
+        'natation-ixelles__moyen': 9,
+        'natation-ixelles__fort': 12,
     };
 
     try {

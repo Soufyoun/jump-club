@@ -285,7 +285,7 @@ if (_actSelect && _perSelect) {
                     { value: '', text: 'Choisir un niveau', disabled: true, selected: true },
                     { value: 'debutant', text: 'Débutant — Premier contact avec l\'eau, familiarisation, jeux aquatiques' },
                     { value: 'moyen', text: 'Moyen — Apprentissage des nages, autonomie dans l\'eau' },
-                    { value: 'fort', text: 'Fort — Perfectionnement des techniques, endurance, plongeons' }
+                    { value: 'fort', text: 'Grand — Perfectionnement des techniques, endurance, plongeons' }
                 ];
                 groups.forEach(g => {
                     const opt = document.createElement('option');
