@@ -71,6 +71,127 @@ async function saveInscription(data) {
     }
 }
 
+// --- PLACES SYSTEM ---
+let placesData = null;
+async function loadPlaces() {
+    try {
+        const r = await fetch('/api/places');
+        if (r.ok) placesData = await r.json();
+    } catch (e) { console.error('Places load error:', e); }
+}
+loadPlaces();
+
+function getPlacesInfo(activity, period) {
+    if (!placesData || !placesData.places) return null;
+    const actData = placesData.places[activity];
+    if (!actData) return null;
+    return actData[period] || null;
+}
+
+function updatePlacesDisplay() {
+    const badge = document.getElementById('placesBadge');
+    if (!badge) return;
+    const actSel = document.getElementById('activity');
+    const perSel = document.getElementById('period');
+    if (!actSel || !perSel || !actSel.value || !perSel.value) {
+        badge.style.display = 'none';
+        return;
+    }
+    const info = getPlacesInfo(actSel.value, perSel.value);
+    if (!info) {
+        badge.style.display = 'none';
+        return;
+    }
+    badge.style.display = 'block';
+    if (info.remaining <= 0) {
+        badge.innerHTML = '<span style="color:#F44336;font-weight:700;">⛔ COMPLET</span> — <a href="#" id="joinWaitlistLink" style="color:#FF6B35;font-weight:600;">Rejoindre la liste d\'attente</a>';
+        const link = document.getElementById('joinWaitlistLink');
+        if (link) link.addEventListener('click', (e) => { e.preventDefault(); showWaitlistForm(); });
+        const submitBtn = document.querySelector('#inscriptionForm button[type=\"submit\"]');
+        if (submitBtn) submitBtn.disabled = true;
+    } else {
+        const color = info.remaining <= 3 ? '#F44336' : info.remaining <= 5 ? '#FF9800' : '#4CAF50';
+        badge.innerHTML = '<span style="color:' + color + ';font-weight:700;">' + info.remaining + ' place' + (info.remaining > 1 ? 's' : '') + ' restante' + (info.remaining > 1 ? 's' : '') + '</span> <span style="color:#999;font-size:0.85rem;">/ ' + info.total + '</span>';
+        if (info.group > 1) badge.innerHTML += ' <span style="background:#FF6B35;color:#fff;padding:2px 8px;border-radius:12px;font-size:0.75rem;margin-left:6px;">Groupe ' + info.group + '</span>';
+        const submitBtn = document.querySelector('#inscriptionForm button[type=\"submit\"]');
+        if (submitBtn) submitBtn.disabled = false;
+    }
+}
+
+function showWaitlistForm() {
+    const modal = document.createElement('div');
+    modal.id = 'waitlistModal';
+    modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+    const actSel = document.getElementById('activity');
+    const perSel = document.getElementById('period');
+    modal.innerHTML = `
+        <div style="background:#fff;border-radius:16px;padding:32px;max-width:450px;width:90%;max-height:90vh;overflow-y:auto;">
+            <h3 style="margin-top:0;color:#FF6B35;">📋 Liste d'attente</h3>
+            <p style="color:#666;font-size:0.9rem;">Ce groupe est complet. Laissez vos coordonnées et nous vous contacterons dès qu'une place se libère.</p>
+            <form id="waitlistFormModal">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div><label style="font-size:0.85rem;font-weight:600;">Prénom enfant</label><input type="text" id="wlChildName" required style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;"></div>
+                    <div><label style="font-size:0.85rem;font-weight:600;">Nom enfant</label><input type="text" id="wlChildLastName" required style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;"></div>
+                </div>
+                <div style="margin-top:12px;"><label style="font-size:0.85rem;font-weight:600;">Âge</label><input type="number" id="wlChildAge" min="3" max="14" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+                    <div><label style="font-size:0.85rem;font-weight:600;">Prénom parent</label><input type="text" id="wlParentName" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;"></div>
+                    <div><label style="font-size:0.85rem;font-weight:600;">Nom parent</label><input type="text" id="wlParentLastName" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;"></div>
+                </div>
+                <div style="margin-top:12px;"><label style="font-size:0.85rem;font-weight:600;">Email *</label><input type="email" id="wlEmail" required style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;"></div>
+                <div style="margin-top:12px;"><label style="font-size:0.85rem;font-weight:600;">Téléphone</label><input type="tel" id="wlPhone" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;"></div>
+                <div style="display:flex;gap:12px;margin-top:20px;">
+                    <button type="submit" style="flex:1;padding:12px;background:#FF6B35;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">S'inscrire à la liste</button>
+                    <button type="button" onclick="document.getElementById('waitlistModal').remove()" style="padding:12px 20px;background:#eee;border:none;border-radius:8px;cursor:pointer;">Annuler</button>
+                </div>
+                <p id="wlResult" style="text-align:center;margin-top:12px;font-size:0.85rem;"></p>
+            </form>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+    document.getElementById('waitlistFormModal').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.textContent = 'Envoi...';
+        const resultEl = document.getElementById('wlResult');
+        try {
+            const r = await fetch('/api/waitlist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    childName: document.getElementById('wlChildName').value,
+                    childLastName: document.getElementById('wlChildLastName').value,
+                    childAge: document.getElementById('wlChildAge').value,
+                    parentName: document.getElementById('wlParentName').value,
+                    parentLastName: document.getElementById('wlParentLastName').value,
+                    parentEmail: document.getElementById('wlEmail').value,
+                    parentPhone: document.getElementById('wlPhone').value,
+                    activity: actSel.value,
+                    period: perSel.value
+                })
+            });
+            const data = await r.json();
+            if (data.success) {
+                resultEl.style.color = '#4CAF50';
+                resultEl.textContent = '✅ Inscription confirmée ! Vous recevrez un email.';
+                setTimeout(() => modal.remove(), 3000);
+            } else {
+                resultEl.style.color = '#F44336';
+                resultEl.textContent = 'Erreur : ' + (data.error || 'Réessayez.');
+                btn.disabled = false;
+                btn.textContent = "S'inscrire à la liste";
+            }
+        } catch (err) {
+            resultEl.style.color = '#F44336';
+            resultEl.textContent = 'Erreur de connexion.';
+            btn.disabled = false;
+            btn.textContent = "S'inscrire à la liste";
+        }
+    });
+}
+
 function assignGroup(activity, age) {
     if (activity.startsWith('natation')) {
         const ageNum = parseInt(age);
@@ -313,7 +434,9 @@ if (_actSelect && _perSelect) {
                 _perSelect.appendChild(opt);
             });
         }
+        updatePlacesDisplay();
     });
+    _perSelect.addEventListener('change', updatePlacesDisplay);
 }
 
 // --- NAVBAR ---
