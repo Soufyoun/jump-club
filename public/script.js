@@ -234,19 +234,22 @@ function renderPlacesCards() {
     molHtml += '</div>';
     natEl.innerHTML += molHtml;
 
-    // Day tab switching Molenbeek
-    document.querySelectorAll('#natDayTabs .day-tab').forEach(btn => {
-        btn.addEventListener('click', function(e) {
+    // Day tab switching Molenbeek — event delegation
+    var natDayTabsEl = document.getElementById('natDayTabs');
+    if (natDayTabsEl) {
+        natDayTabsEl.addEventListener('click', function(e) {
+            var btn = e.target.closest('.day-tab');
+            if (!btn) return;
             e.preventDefault();
             e.stopPropagation();
-            var day = this.getAttribute('data-day');
-            document.querySelectorAll('#natDayTabs .day-tab').forEach(function(b) { b.classList.remove('active'); });
-            this.classList.add('active');
+            var day = btn.getAttribute('data-day');
+            natDayTabsEl.querySelectorAll('.day-tab').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
             document.querySelectorAll('.nat-day-content').forEach(function(el) {
                 el.style.display = el.getAttribute('data-day') === day ? '' : 'none';
             });
         });
-    });
+    }
 
     // IXELLES — même style avec onglets jours + inscription par téléphone
     const ixCfg = natationConfig.ixelles;
@@ -315,19 +318,22 @@ function renderPlacesCards() {
     ixHtml += '</div>';
     natEl.innerHTML += ixHtml;
 
-    // Ixelles day tab switching
-    document.querySelectorAll('#ixDayTabs .day-tab').forEach(btn => {
-        btn.addEventListener('click', function(e) {
+    // Ixelles day tab switching — event delegation
+    var ixDayTabsEl = document.getElementById('ixDayTabs');
+    if (ixDayTabsEl) {
+        ixDayTabsEl.addEventListener('click', function(e) {
+            var btn = e.target.closest('.day-tab');
+            if (!btn) return;
             e.preventDefault();
             e.stopPropagation();
-            var day = this.getAttribute('data-ixday');
-            document.querySelectorAll('#ixDayTabs .day-tab').forEach(function(b) { b.classList.remove('active'); });
-            this.classList.add('active');
+            var day = btn.getAttribute('data-ixday');
+            ixDayTabsEl.querySelectorAll('.day-tab').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
             document.querySelectorAll('.ix-day-content').forEach(function(el) {
                 el.style.display = el.getAttribute('data-ixday') === day ? '' : 'none';
             });
         });
-    });
+    }
 
     // Click handlers — stages cards + natation buttons
     function handlePlacesClick(activity, period, swimgroup) {
