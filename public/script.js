@@ -983,63 +983,28 @@ document.getElementById('successModal').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeModal();
 });
 
-// --- MUTUELLE FORM ---
-const mutSelEl = document.getElementById('mutuelleSelect');
-if (mutSelEl) {
-    mutSelEl.addEventListener('change', () => {
-        const endGroup = document.getElementById('mutEndDateGroup');
-        if (endGroup) endGroup.style.display = (mutSelEl.value === 'solidaris' || mutSelEl.value === 'mc') ? '' : 'none';
-    });
-}
-const mutForm = document.getElementById('mutuelleForm');
-if (mutForm) {
-    mutForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const resultEl = document.getElementById('mutResult');
-        const btn = mutForm.querySelector('button[type="submit"]');
-        btn.disabled = true;
-        btn.textContent = 'Envoi en cours...';
-        resultEl.textContent = '';
-        try {
-            const res = await fetch('/api/mutuelle-form', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mutuelle: document.getElementById('mutuelleSelect').value,
-                    childName: (document.getElementById('mutChildLastName').value + ' ' + document.getElementById('mutChildName').value).trim(),
-                    parentEmail: document.getElementById('mutEmail').value,
-                    activity: document.getElementById('mutActivity').value,
-                    amount: document.getElementById('mutAmount').value,
-                    startDate: document.getElementById('mutStartDate').value,
-                    endDate: document.getElementById('mutEndDate') ? document.getElementById('mutEndDate').value : ''
-                })
-            });
-            const data = await res.json();
-            if (data.success) {
-                resultEl.style.color = '#4CAF50';
-                resultEl.textContent = 'Formulaire envoyé par email ! Vérifiez votre boîte de réception.';
-                mutForm.reset();
-            } else {
-                resultEl.style.color = '#F44336';
-                resultEl.textContent = 'Erreur : ' + (data.error || 'Réessayez.');
-            }
-        } catch (err) {
-            resultEl.style.color = '#F44336';
-            resultEl.textContent = 'Erreur de connexion.';
-        }
-        btn.disabled = false;
-        btn.textContent = 'Recevoir le formulaire pré-rempli';
-    });
-}
+// --- UNIFIED DOCUMENT FORM ---
+function toggleDocFields() {
+    const docType = document.getElementById('docType');
+    if (!docType) return;
+    const val = docType.value;
+    const isMutuelle = val.startsWith('mut-');
+    const isFiscale = val === 'fiscale';
+    const isAttestation = val === 'inscription' || val === 'fiscale' || val === 'mutuelle';
 
-// --- DOCUMENT REQUEST ---
-const docTypeSelect = document.getElementById('docType');
-if (docTypeSelect) {
-    docTypeSelect.addEventListener('change', function() {
-        const fiscalFields = document.getElementById('fiscalFields');
-        if (fiscalFields) fiscalFields.style.display = this.value === 'fiscale' ? 'block' : 'none';
-    });
+    const fiscalFields = document.getElementById('fiscalFields');
+    const mutExtraFields = document.getElementById('mutuelleExtraFields');
+    const endDateGroup = document.getElementById('mutEndDateGroup');
+    const parentField = document.getElementById('docParentField');
+    const activityField = document.getElementById('docActivityField');
+
+    if (fiscalFields) fiscalFields.style.display = isFiscale ? 'block' : 'none';
+    if (mutExtraFields) mutExtraFields.style.display = isMutuelle ? 'block' : 'none';
+    if (endDateGroup) endDateGroup.style.display = (val === 'mut-solidaris' || val === 'mut-mc') ? '' : 'none';
+    if (parentField) parentField.style.display = isAttestation ? '' : 'none';
+    if (activityField) activityField.style.display = 'block';
 }
+window.toggleDocFields = toggleDocFields;
 const docAmountInput = document.getElementById('docAmount');
 const docNbDaysInput = document.getElementById('docNbDays');
 if (docAmountInput && docNbDaysInput) {
@@ -1062,29 +1027,50 @@ if (docForm) {
         btn.textContent = 'Envoi en cours...';
         resultEl.textContent = '';
 
+        const docTypeVal = document.getElementById('docType').value;
+        const isMutuelle = docTypeVal.startsWith('mut-');
+
         try {
-            const res = await fetch('/api/request-document', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'request',
-                    docType: document.getElementById('docType').value,
-                    childName: document.getElementById('docChildName').value,
-                    childLastName: document.getElementById('docChildLastName').value,
-                    parentName: document.getElementById('docParentName').value,
-                    parentEmail: document.getElementById('docEmail').value,
-                    activity: document.getElementById('docActivity').value,
-                    amount: document.getElementById('docAmount').value,
-                    dateStart: document.getElementById('docDateStart')?.value || '',
-                    dateEnd: document.getElementById('docDateEnd')?.value || '',
-                    nbDays: document.getElementById('docNbDays')?.value || '',
-                    dayRate: document.getElementById('docDayRate')?.value || ''
-                })
-            });
+            let res;
+            if (isMutuelle) {
+                const mutMap = { 'mut-partenamut': 'partenamut', 'mut-solidaris': 'solidaris', 'mut-mc': 'mc' };
+                res = await fetch('/api/mutuelle-form', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mutuelle: mutMap[docTypeVal],
+                        childName: (document.getElementById('docChildLastName').value + ' ' + document.getElementById('docChildName').value).trim(),
+                        parentEmail: document.getElementById('docEmail').value,
+                        activity: document.getElementById('docActivity')?.value || '',
+                        amount: document.getElementById('docAmount')?.value || '',
+                        startDate: document.getElementById('mutStartDate')?.value || '',
+                        endDate: document.getElementById('mutEndDate')?.value || ''
+                    })
+                });
+            } else {
+                res = await fetch('/api/request-document', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'request',
+                        docType: docTypeVal,
+                        childName: document.getElementById('docChildName').value,
+                        childLastName: document.getElementById('docChildLastName').value,
+                        parentName: document.getElementById('docParentName')?.value || '',
+                        parentEmail: document.getElementById('docEmail').value,
+                        activity: document.getElementById('docActivity')?.value || '',
+                        amount: document.getElementById('docAmount')?.value || '',
+                        dateStart: document.getElementById('docDateStart')?.value || '',
+                        dateEnd: document.getElementById('docDateEnd')?.value || '',
+                        nbDays: document.getElementById('docNbDays')?.value || '',
+                        dayRate: document.getElementById('docDayRate')?.value || ''
+                    })
+                });
+            }
             const data = await res.json();
             if (data.success) {
                 resultEl.style.color = '#4CAF50';
-                resultEl.textContent = 'Demande envoyée ! Vous recevrez le document par email après validation.';
+                resultEl.textContent = isMutuelle ? 'Formulaire envoyé par email ! Vérifiez votre boîte.' : 'Demande envoyée ! Vous recevrez le document par email après validation.';
                 docForm.reset();
             } else {
                 resultEl.style.color = '#F44336';
@@ -1095,7 +1081,7 @@ if (docForm) {
             resultEl.textContent = 'Erreur de connexion.';
         }
         btn.disabled = false;
-        btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Demander le document';
+        btn.textContent = 'Envoyer ma demande';
     });
 }
 
