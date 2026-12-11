@@ -160,24 +160,57 @@ function renderPlacesCards() {
 
     // --- NATATION ---
     natEl.innerHTML = '';
-    ['molenbeek', 'ixelles'].forEach(loc => {
-        const cfg = natationConfig[loc];
-        const actBase = loc === 'molenbeek' ? 'natation-molenbeek' : 'natation-ixelles';
-        let html = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">Natation — ${cfg.label}</div><div class="places-period-dates">Saison 2026–2027 (sept. – juin)</div></div></div><div class="places-groups">`;
-        cfg.groups.forEach(g => {
-            const remaining = g.max;
-            const colorClass = 'green';
-            html += `<div class="places-group-card" data-activity="${actBase}" data-swimgroup="${g.swimGroup}">
-                <div class="places-group-name">${g.name}</div>
-                <div class="places-group-age">${g.desc}</div>
-                <div class="places-group-count ${colorClass}">${remaining} places</div>
-                <div class="places-group-capacity">Capacité : ${g.max}</div>
-                <span class="places-group-btn">Inscrire →</span>
-            </div>`;
-        });
-        html += '</div></div>';
-        natEl.innerHTML += html;
+
+    // MOLENBEEK — inscription en ligne
+    const molCfg = natationConfig.molenbeek;
+    let molHtml = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Molenbeek</div><div class="places-period-dates">Saison 2026–2027 · Lundi & Vendredi · 16h00–17h00</div></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <span style="background:#E8F5E9;color:#2E7D32;padding:4px 10px;border-radius:8px;font-size:0.8rem;font-weight:600;">16h00 – 17h00 (1h)</span>
+            <span style="background:#E3F2FD;color:#1565C0;padding:4px 10px;border-radius:8px;font-size:0.8rem;font-weight:600;">16h00 – 16h30 (30min)</span>
+            <span style="background:#FFF3E0;color:#E65100;padding:4px 10px;border-radius:8px;font-size:0.8rem;font-weight:600;">16h30 – 17h00 (30min)</span>
+        </div>
+        <div class="places-groups">`;
+    molCfg.groups.forEach(g => {
+        const info = getPlacesInfo('natation-molenbeek__' + g.swimGroup, 'saison-2026-2027');
+        const remaining = info ? info.remaining : g.max;
+        const total = info ? info.total : g.max;
+        const groupNum = info && info.group > 1 ? ` <span style="background:#FF6B35;color:#fff;padding:1px 6px;border-radius:8px;font-size:0.7rem;">G${info.group}</span>` : '';
+        const isFull = info ? info.full : false;
+        const colorClass = isFull ? 'red' : remaining <= 2 ? 'red' : remaining <= 4 ? 'orange' : 'green';
+        molHtml += `<div class="places-group-card ${isFull ? 'full' : ''}" data-activity="natation-molenbeek" data-swimgroup="${g.swimGroup}">
+            <div class="places-group-name">${g.name}${groupNum}</div>
+            <div class="places-group-age">${g.desc}</div>
+            <div class="places-group-count ${colorClass}">${isFull ? 'COMPLET' : remaining + ' places'}</div>
+            <div class="places-group-capacity">Max : ${g.max} × 2 groupes</div>
+            ${isFull ? '<span class="places-group-waitlist" onclick="showWaitlistForm()">📋 Liste d\'attente</span>' : '<span class="places-group-btn">Inscrire →</span>'}
+        </div>`;
     });
+    molHtml += '</div></div>';
+    natEl.innerHTML += molHtml;
+
+    // IXELLES — inscription par téléphone
+    const ixCfg = natationConfig.ixelles;
+    let ixHtml = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Ixelles</div><div class="places-period-dates">Saison 2026–2027</div></div><span style="background:#E3F2FD;color:#1565C0;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:600;">📞 Inscription par téléphone</span></div>
+        <div style="margin-bottom:16px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <span style="background:#f0f0f0;padding:6px 12px;border-radius:8px;font-size:0.85rem;">🗓 Vendredi 19h30 – 20h30</span>
+                <span style="background:#f0f0f0;padding:6px 12px;border-radius:8px;font-size:0.85rem;">🗓 Samedi 13h30 – 16h00</span>
+                <span style="background:#f0f0f0;padding:6px 12px;border-radius:8px;font-size:0.85rem;">🗓 Dimanche 10h00 – 12h00</span>
+            </div>
+            <p style="font-size:0.85rem;color:#666;margin:4px 0;">Cours adultes disponibles le vendredi (2e demi-heure)</p>
+        </div>
+        <div class="places-groups">`;
+    ixCfg.groups.forEach(g => {
+        ixHtml += `<div class="places-group-card" style="cursor:default;" onclick="window.open('https://wa.me/32490214450?text=Bonjour ! Je souhaite inscrire mon enfant en natation à Ixelles, niveau ${g.name}.','_blank')">
+            <div class="places-group-name">${g.name}</div>
+            <div class="places-group-age">${g.desc}</div>
+            <div class="places-group-count green">${g.max} places</div>
+            <div class="places-group-capacity">Capacité : ${g.max}</div>
+            <span class="places-group-btn" style="background:#25D366;">📞 Contacter</span>
+        </div>`;
+    });
+    ixHtml += '</div></div>';
+    natEl.innerHTML += ixHtml;
 
     // Click handlers
     document.querySelectorAll('.places-group-card:not(.full)').forEach(card => {
