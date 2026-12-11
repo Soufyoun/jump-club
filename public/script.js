@@ -128,6 +128,7 @@ if (_actSelect && _perSelect) {
                     { value: '', text: 'Choisir un groupe', disabled: true, selected: true },
                     { value: 'blanc', text: 'Groupe Blanc — Découverte du milieu aquatique, immersion, flottaison' },
                     { value: 'jaune', text: 'Groupe Jaune — Autonomie en petite profondeur, préparation grande profondeur' },
+                    { value: 'dore', text: 'Groupe Doré — Transition vers la grande profondeur, consolidation des acquis' },
                     { value: 'rouge', text: 'Groupe Rouge — Techniques de nage en grande profondeur (crawl, dos, brasse)' },
                     { value: 'vert', text: 'Groupe Vert — Maîtrise en grande profondeur, perfectionnement, initiation papillon' }
                 ];
@@ -145,6 +146,7 @@ if (_actSelect && _perSelect) {
                     { value: '', text: 'Choisir un groupe', disabled: true, selected: true },
                     { value: 'blanc', text: 'Groupe Blanc — Découverte du milieu aquatique, immersion, flottaison' },
                     { value: 'jaune', text: 'Groupe Jaune — Autonomie en petite profondeur, préparation grande profondeur' },
+                    { value: 'dore', text: 'Groupe Doré — Transition vers la grande profondeur, consolidation des acquis' },
                     { value: 'rouge', text: 'Groupe Rouge — Techniques de nage en grande profondeur (crawl, dos, brasse)' },
                     { value: 'vert', text: 'Groupe Vert — Maîtrise en grande profondeur, perfectionnement, initiation papillon' }
                 ];
