@@ -244,28 +244,82 @@ function renderPlacesCards() {
         });
     });
 
-    // IXELLES — inscription par téléphone
+    // IXELLES — même style avec onglets jours + inscription par téléphone
     const ixCfg = natationConfig.ixelles;
-    let ixHtml = `<div class="places-period-card" style="margin-top:24px;"><div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Ixelles</div><div class="places-period-dates">Saison 2026–2027</div></div><span style="background:#E3F2FD;color:#1565C0;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:600;">📞 Inscription par téléphone</span></div>
-        <div style="margin-bottom:16px;">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                <span style="background:#f0f0f0;padding:6px 12px;border-radius:8px;font-size:0.85rem;">🗓 Vendredi 19h30 – 20h30</span>
-                <span style="background:#f0f0f0;padding:6px 12px;border-radius:8px;font-size:0.85rem;">🗓 Samedi 13h30 – 16h00</span>
-                <span style="background:#f0f0f0;padding:6px 12px;border-radius:8px;font-size:0.85rem;">🗓 Dimanche 10h00 – 12h00</span>
-            </div>
-            <p style="font-size:0.85rem;color:#666;margin:4px 0;">Cours adultes disponibles le vendredi (2e demi-heure)</p>
-        </div>`;
-    ixCfg.groups.forEach(g => {
+    const ixDays = ['Vendredi', 'Samedi', 'Dimanche'];
+    const ixSlots = {
+        'Vendredi': [
+            { label: '19h30 – 20h00', duration: '30 minutes · Enfants' },
+            { label: '20h00 – 20h30', duration: '30 minutes · Enfants + Adultes' },
+            { label: '19h30 – 20h30', duration: '60 minutes' }
+        ],
+        'Samedi': [
+            { label: '13h30 – 14h00', duration: '30 minutes' },
+            { label: '14h00 – 14h30', duration: '30 minutes' },
+            { label: '14h30 – 15h00', duration: '30 minutes' },
+            { label: '15h00 – 15h30', duration: '30 minutes' },
+            { label: '15h30 – 16h00', duration: '30 minutes' },
+            { label: '13h30 – 16h00', duration: '2h30 · Session complète' }
+        ],
+        'Dimanche': [
+            { label: '10h00 – 10h30', duration: '30 minutes' },
+            { label: '10h30 – 11h00', duration: '30 minutes' },
+            { label: '11h00 – 11h30', duration: '30 minutes' },
+            { label: '11h30 – 12h00', duration: '30 minutes' },
+            { label: '10h00 – 12h00', duration: '2h · Session complète' }
+        ]
+    };
+
+    function buildIxGroupRow(g) {
         const gc = groupColors[g.swimGroup] || groupColors.debutant;
-        ixHtml += `<div style="display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #eee;border-radius:12px;margin-bottom:8px;flex-wrap:wrap;">
+        return `<div style="display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #eee;border-radius:12px;margin-bottom:8px;flex-wrap:wrap;">
             <div style="width:50px;height:50px;border-radius:50%;background:${gc.bg};border:3px solid ${gc.border};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.7rem;color:${gc.bar};flex-shrink:0;">${gc.label.substring(0,2).toUpperCase()}</div>
-            <div style="min-width:100px;"><div style="font-weight:700;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${g.desc}</div></div>
-            <div style="flex:1;min-width:140px;"><div style="font-size:0.9rem;"><strong style="color:#2E7D32;">${g.max} places</strong></div><div style="font-size:0.75rem;color:#999;">Capacité : ${g.max}</div></div>
+            <div style="min-width:100px;"><div style="font-weight:700;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${gc.label}</div></div>
+            <div style="flex:1;min-width:140px;">
+                <div style="font-size:0.9rem;"><strong style="color:#2E7D32;">${g.max} places</strong></div>
+                <div style="font-size:0.75rem;color:#999;">Capacité : ${g.max}</div>
+                <div style="background:#eee;border-radius:4px;height:8px;margin-top:4px;overflow:hidden;"><div style="width:0%;height:100%;background:${gc.bar};border-radius:4px;"></div></div>
+            </div>
             <button onclick="window.open('https://wa.me/32490214450?text=Bonjour ! Je souhaite inscrire mon enfant en natation à Ixelles, niveau ${g.name}.','_blank')" style="padding:8px 16px;background:#25D366;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:0.85rem;cursor:pointer;">📞 Contacter</button>
         </div>`;
+    }
+
+    let ixHtml = `<div class="places-period-card" style="margin-top:24px;">
+        <div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Ixelles</div><div class="places-period-dates">Saison 2026–2027 · Inscription par téléphone</div></div><span style="background:#E3F2FD;color:#1565C0;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:600;">📞 Par téléphone</span></div>
+        <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;" id="ixDayTabs">
+            ${ixDays.map((d, i) => `<button class="places-filter ${i === 0 ? 'active' : ''}" data-ixday="${d}">${d}</button>`).join('')}
+        </div>`;
+
+    ixDays.forEach((day, di) => {
+        ixHtml += `<div class="ix-day-content" data-ixday="${day}" style="${di > 0 ? 'display:none;' : ''}">
+            <h4 style="margin-bottom:12px;color:var(--gray-700);">Les cours du ${day.toLowerCase()}</h4>`;
+        ixSlots[day].forEach((slot, si) => {
+            const slotId = `ix-${day}-${si}`;
+            ixHtml += `<div style="border:1px solid #eee;border-radius:12px;margin-bottom:12px;overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;cursor:pointer;background:#fafafa;" onclick="document.getElementById('${slotId}').style.display=document.getElementById('${slotId}').style.display==='none'?'block':'none'">
+                    <div><div style="font-size:1.1rem;font-weight:700;">${slot.label}</div><div style="font-size:0.85rem;color:#999;">${slot.duration} · 3 niveaux</div></div>
+                    <span style="color:#1565C0;font-weight:600;font-size:0.9rem;">Voir les places par groupe +</span>
+                </div>
+                <div id="${slotId}" style="display:none;padding:12px 20px 16px;">`;
+            ixCfg.groups.forEach(g => {
+                ixHtml += buildIxGroupRow(g);
+            });
+            ixHtml += `</div></div>`;
+        });
+        ixHtml += '</div>';
     });
     ixHtml += '</div>';
     natEl.innerHTML += ixHtml;
+
+    // Ixelles day tab switching
+    document.querySelectorAll('#ixDayTabs .places-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#ixDayTabs .places-filter').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.ix-day-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll(`.ix-day-content[data-ixday="${btn.dataset.ixday}"]`).forEach(el => el.style.display = '');
+        });
+    });
 
     // Click handlers
     document.querySelectorAll('.places-group-card:not(.full)').forEach(card => {
