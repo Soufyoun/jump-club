@@ -181,16 +181,16 @@ function renderPlacesCards() {
                 const barColor = isFull ? '#C62828' : pct > 70 ? '#E65100' : '#4CAF50';
                 const countColor = isFull ? '#C62828' : pct > 70 ? '#E65100' : '#2E7D32';
                 html += `<div class="places-group-card ${isFull ? 'full' : ''}" data-activity="${g.activity}" data-period="${period.value}" style="padding:20px 16px;">
-                    <img src="${g.mascot}" alt="${g.name}" style="width:90px;height:90px;object-fit:contain;margin-bottom:8px;">
-                    <div class="places-group-name" style="font-size:1.4rem;">${g.name}</div>
-                    <div class="places-group-age" style="font-size:1rem;margin-bottom:4px;">${g.age}</div>
-                    <div style="width:100%;margin:12px 0 4px;">
-                        <div style="background:#eee;border-radius:6px;height:10px;overflow:hidden;position:relative;">
-                            <div style="width:${pct}%;height:100%;background:${barColor};border-radius:6px;transition:width 0.5s;"></div>
+                    <img src="${g.mascot}" alt="${g.name}" style="width:110px;height:110px;object-fit:contain;margin-bottom:10px;">
+                    <div class="places-group-name" style="font-size:1.5rem;margin-bottom:4px;">${g.name}</div>
+                    <div class="places-group-age" style="font-size:1.1rem;margin-bottom:6px;color:var(--gray-600);">${g.age}</div>
+                    <div style="width:100%;margin:14px 0 8px;">
+                        <div style="background:#eee;border-radius:8px;height:14px;overflow:hidden;position:relative;">
+                            <div style="width:${pct}%;height:100%;background:${barColor};border-radius:8px;transition:width 0.5s;"></div>
                         </div>
-                        <div style="display:flex;justify-content:space-between;margin-top:4px;">
-                            <span style="font-size:0.8rem;font-weight:700;color:${countColor};">${isFull ? 'COMPLET' : remaining + ' places restantes'}</span>
-                            <span style="font-size:0.75rem;color:#999;">${inscribed}/${total}</span>
+                        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+                            <span style="font-size:0.95rem;font-weight:700;color:${countColor};">${isFull ? 'COMPLET' : remaining + ' places restantes'}</span>
+                            <span style="font-size:0.85rem;color:#999;font-weight:600;">${inscribed}/${total}</span>
                         </div>
                     </div>
                     ${isFull ? '<span class="places-group-waitlist" onclick="showWaitlistForm()">📋 Liste d\'attente</span>' : '<span class="places-group-btn">Inscrire →</span>'}
