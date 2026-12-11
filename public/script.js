@@ -206,11 +206,11 @@ function renderPlacesCards() {
     natEl.innerHTML = '';
 
     const groupColors = {
-        blanc: { bg: '#f5f5f5', border: '#ccc', bar: '#9e9e9e', label: 'Blanc', cap: 'assets/jump_swim_blanc_transparent.png' },
-        jaune: { bg: '#FFF9C4', border: '#FBC02D', bar: '#F9A825', label: 'Jaune', cap: 'assets/jump_swim_jaune_transparent.png' },
-        dore: { bg: '#FFF3E0', border: '#FF8F00', bar: '#FF6F00', label: 'Doré', cap: 'assets/jump_swim_dore_transparent.png' },
-        rouge: { bg: '#FFEBEE', border: '#E53935', bar: '#C62828', label: 'Rouge', cap: 'assets/jump_swim_rouge_transparent.png' },
-        vert: { bg: '#E8F5E9', border: '#43A047', bar: '#2E7D32', label: 'Vert', cap: 'assets/jump_swim_vert_transparent.png' },
+        blanc: { bg: '#f5f5f5', border: '#ccc', bar: '#9e9e9e', label: 'Blanc', cap: 'assets/jumpy-swim-blanc.png' },
+        jaune: { bg: '#FFF9C4', border: '#FBC02D', bar: '#F9A825', label: 'Jaune', cap: 'assets/jumpy-swim-jaune.png' },
+        dore: { bg: '#FFF3E0', border: '#FF8F00', bar: '#FF6F00', label: 'Doré', cap: 'assets/jumpy-swim-dore.png' },
+        rouge: { bg: '#FFEBEE', border: '#E53935', bar: '#C62828', label: 'Rouge', cap: 'assets/jumpy-swim-rouge.png' },
+        vert: { bg: '#E8F5E9', border: '#43A047', bar: '#2E7D32', label: 'Vert', cap: 'assets/jumpy-swim-vert.png' },
         debutant: { bg: '#E3F2FD', border: '#1E88E5', bar: '#1565C0', label: 'Blanc', cap: 'assets/jump_propulsion_blanc.png' },
         moyen: { bg: '#FFF3E0', border: '#FB8C00', bar: '#E65100', label: 'Jaune', cap: 'assets/jump_propulsion_jaune.png' },
         fort: { bg: '#E8F5E9', border: '#43A047', bar: '#2E7D32', label: 'Vert', cap: 'assets/jump_propulsion_vert.png' }
