@@ -81,6 +81,18 @@ async function loadPlaces() {
 }
 loadPlaces().then(renderPlacesCards);
 
+function switchStageLoc(period, loc) {
+    document.querySelectorAll('.stage-loc-content[data-period="'+period+'"]').forEach(function(el) {
+        el.style.display = el.getAttribute('data-loc') === loc ? '' : 'none';
+    });
+    var parent = document.querySelector('.stage-loc-content[data-period="'+period+'"]').closest('.places-period-card');
+    if (parent) {
+        parent.querySelectorAll('.day-tab').forEach(function(b) {
+            b.classList.toggle('active', b.textContent.toLowerCase().includes(loc));
+        });
+    }
+}
+
 function switchMolDay(day) {
     document.querySelectorAll('#natDayTabs .day-tab').forEach(function(b) {
         b.classList.toggle('active', b.textContent === day);
@@ -152,9 +164,13 @@ function renderPlacesCards() {
             return;
         }
         let html = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">${period.label}</div><div class="places-period-dates">${period.dates}</div></div></div>`;
-        ['molenbeek', 'uccle'].forEach(loc => {
-            const locLabel = loc === 'molenbeek' ? '📍 Molenbeek' : '📍 Uccle';
-            html += `<div class="places-location-label">${locLabel}</div><div class="places-groups">`;
+        const pId = period.value;
+        html += `<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+            <button type="button" class="day-tab active" onclick="switchStageLoc('${pId}','molenbeek')">📍 Molenbeek</button>
+            <button type="button" class="day-tab" onclick="switchStageLoc('${pId}','uccle')">📍 Uccle</button>
+        </div>`;
+        ['molenbeek', 'uccle'].forEach((loc, li) => {
+            html += `<div class="stage-loc-content" data-period="${pId}" data-loc="${loc}" style="${li > 0 ? 'display:none;' : ''}"><div class="places-groups">`;
             stageGroupsConfig[loc].forEach(g => {
                 const info = getPlacesInfo(g.activity, period.value);
                 const remaining = info ? info.remaining : g.max;
@@ -170,7 +186,7 @@ function renderPlacesCards() {
                     ${isFull ? '<span class="places-group-waitlist" onclick="showWaitlistForm()">📋 Liste d\'attente</span>' : '<span class="places-group-btn">Inscrire →</span>'}
                 </div>`;
             });
-            html += '</div>';
+            html += '</div></div>';
         });
         html += '</div>';
         stagesEl.innerHTML += html;
