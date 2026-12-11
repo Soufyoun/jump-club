@@ -81,6 +81,24 @@ async function loadPlaces() {
 }
 loadPlaces().then(renderPlacesCards);
 
+function switchMolDay(day) {
+    document.querySelectorAll('#natDayTabs .day-tab').forEach(function(b) {
+        b.classList.toggle('active', b.textContent === day);
+    });
+    document.querySelectorAll('.nat-day-content').forEach(function(el) {
+        el.style.display = el.getAttribute('data-day') === day ? '' : 'none';
+    });
+}
+
+function switchIxDay(day) {
+    document.querySelectorAll('#ixDayTabs .day-tab').forEach(function(b) {
+        b.classList.toggle('active', b.textContent === day);
+    });
+    document.querySelectorAll('.ix-day-content').forEach(function(el) {
+        el.style.display = el.getAttribute('data-ixday') === day ? '' : 'none';
+    });
+}
+
 const stagePeriodsConfig = [
     { value: 'noel-s2', label: 'Vacances de Noël — Semaine 2', dates: '29 déc. – 2 jan. 2027' },
     { value: 'carnaval-s1', label: 'Vacances de Carnaval — Semaine 1', dates: 'Février 2027', soon: true },
@@ -210,7 +228,7 @@ function renderPlacesCards() {
     let molHtml = `<div class="places-period-card">
         <div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Molenbeek</div><div class="places-period-dates">Saison 2026–2027 · Max 2 groupes par niveau</div></div></div>
         <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;" id="natDayTabs">
-            ${molDays.map((d, i) => `<button type="button" class="day-tab ${i === 0 ? 'active' : ''}" data-day="${d}">${d}</button>`).join('')}
+            ${molDays.map((d, i) => `<button type="button" class="day-tab ${i === 0 ? 'active' : ''}" onclick="switchMolDay('${d}')">${d}</button>`).join('')}
         </div>`;
 
     molDays.forEach((day, di) => {
@@ -234,22 +252,7 @@ function renderPlacesCards() {
     molHtml += '</div>';
     natEl.innerHTML += molHtml;
 
-    // Day tab switching Molenbeek — event delegation
-    var natDayTabsEl = document.getElementById('natDayTabs');
-    if (natDayTabsEl) {
-        natDayTabsEl.addEventListener('click', function(e) {
-            var btn = e.target.closest('.day-tab');
-            if (!btn) return;
-            e.preventDefault();
-            e.stopPropagation();
-            var day = btn.getAttribute('data-day');
-            natDayTabsEl.querySelectorAll('.day-tab').forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-            document.querySelectorAll('.nat-day-content').forEach(function(el) {
-                el.style.display = el.getAttribute('data-day') === day ? '' : 'none';
-            });
-        });
-    }
+    // Day tab switching defined as global functions (inline onclick)
 
     // IXELLES — même style avec onglets jours + inscription par téléphone
     const ixCfg = natationConfig.ixelles;
@@ -294,7 +297,7 @@ function renderPlacesCards() {
     let ixHtml = `<div class="places-period-card" style="margin-top:24px;">
         <div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Ixelles</div><div class="places-period-dates">Saison 2026–2027 · Inscription par téléphone</div></div><span style="background:#E3F2FD;color:#1565C0;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:600;">📞 Par téléphone</span></div>
         <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;" id="ixDayTabs">
-            ${ixDays.map((d, i) => `<button type="button" class="day-tab ${i === 0 ? 'active' : ''}" data-ixday="${d}">${d}</button>`).join('')}
+            ${ixDays.map((d, i) => `<button type="button" class="day-tab ${i === 0 ? 'active' : ''}" onclick="switchIxDay('${d}')">${d}</button>`).join('')}
         </div>`;
 
     ixDays.forEach((day, di) => {
@@ -318,22 +321,7 @@ function renderPlacesCards() {
     ixHtml += '</div>';
     natEl.innerHTML += ixHtml;
 
-    // Ixelles day tab switching — event delegation
-    var ixDayTabsEl = document.getElementById('ixDayTabs');
-    if (ixDayTabsEl) {
-        ixDayTabsEl.addEventListener('click', function(e) {
-            var btn = e.target.closest('.day-tab');
-            if (!btn) return;
-            e.preventDefault();
-            e.stopPropagation();
-            var day = btn.getAttribute('data-ixday');
-            ixDayTabsEl.querySelectorAll('.day-tab').forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-            document.querySelectorAll('.ix-day-content').forEach(function(el) {
-                el.style.display = el.getAttribute('data-ixday') === day ? '' : 'none';
-            });
-        });
-    }
+    // Ixelles day tab switching defined as global function (inline onclick)
 
     // Click handlers — stages cards + natation buttons
     function handlePlacesClick(activity, period, swimgroup) {
