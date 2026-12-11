@@ -234,13 +234,17 @@ function renderPlacesCards() {
     molHtml += '</div>';
     natEl.innerHTML += molHtml;
 
-    // Day tab switching
+    // Day tab switching Molenbeek
     document.querySelectorAll('#natDayTabs .day-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('#natDayTabs .day-tab').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            document.querySelectorAll('.nat-day-content').forEach(el => el.style.display = 'none');
-            document.querySelectorAll(`.nat-day-content[data-day="${btn.dataset.day}"]`).forEach(el => el.style.display = '');
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var day = this.getAttribute('data-day');
+            document.querySelectorAll('#natDayTabs .day-tab').forEach(function(b) { b.classList.remove('active'); });
+            this.classList.add('active');
+            document.querySelectorAll('.nat-day-content').forEach(function(el) {
+                el.style.display = el.getAttribute('data-day') === day ? '' : 'none';
+            });
         });
     });
 
@@ -313,11 +317,15 @@ function renderPlacesCards() {
 
     // Ixelles day tab switching
     document.querySelectorAll('#ixDayTabs .day-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('#ixDayTabs .day-tab').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            document.querySelectorAll('.ix-day-content').forEach(el => el.style.display = 'none');
-            document.querySelectorAll(`.ix-day-content[data-ixday="${btn.dataset.ixday}"]`).forEach(el => el.style.display = '');
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var day = this.getAttribute('data-ixday');
+            document.querySelectorAll('#ixDayTabs .day-tab').forEach(function(b) { b.classList.remove('active'); });
+            this.classList.add('active');
+            document.querySelectorAll('.ix-day-content').forEach(function(el) {
+                el.style.display = el.getAttribute('data-ixday') === day ? '' : 'none';
+            });
         });
     });
 
