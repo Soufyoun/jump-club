@@ -120,19 +120,19 @@ const natationConfig = {
     molenbeek: {
         label: 'Molenbeek',
         groups: [
-            { swimGroup: 'blanc', name: 'Groupe Blanc', desc: 'Découverte aquatique', max: 6 },
-            { swimGroup: 'dore', name: 'Groupe Doré', desc: 'Transition grande profondeur', max: 7 },
-            { swimGroup: 'jaune', name: 'Groupe Jaune', desc: 'Petite profondeur', max: 7 },
-            { swimGroup: 'rouge', name: 'Groupe Rouge', desc: 'Techniques de nage', max: 8 },
-            { swimGroup: 'vert', name: 'Groupe Vert', desc: 'Perfectionnement', max: 8 },
+            { swimGroup: 'blanc', name: 'Groupe Blanc', desc: 'Débutant', max: 6 },
+            { swimGroup: 'dore', name: 'Groupe Doré', desc: 'Débutant+', max: 7 },
+            { swimGroup: 'jaune', name: 'Groupe Jaune', desc: 'Intermédiaire', max: 7 },
+            { swimGroup: 'rouge', name: 'Groupe Rouge', desc: 'Intermédiaire+', max: 8 },
+            { swimGroup: 'vert', name: 'Groupe Vert', desc: 'Confirmé', max: 8 },
         ]
     },
     ixelles: {
         label: 'Ixelles',
         groups: [
-            { swimGroup: 'debutant', name: 'Débutant', desc: 'Premier contact', max: 7 },
-            { swimGroup: 'moyen', name: 'Moyen', desc: 'Apprentissage des nages', max: 9 },
-            { swimGroup: 'fort', name: 'Grand', desc: 'Perfectionnement', max: 12 },
+            { swimGroup: 'debutant', name: 'Groupe Blanc', desc: 'Débutant', max: 7 },
+            { swimGroup: 'moyen', name: 'Groupe Jaune', desc: 'Moyen', max: 9 },
+            { swimGroup: 'fort', name: 'Groupe Vert', desc: 'Grand', max: 12 },
         ]
     }
 };
