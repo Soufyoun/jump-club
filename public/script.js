@@ -321,30 +321,52 @@ function renderPlacesCards() {
         });
     });
 
-    // Click handlers
+    // Click handlers — stages cards + natation buttons
+    function handlePlacesClick(activity, period, swimgroup) {
+        if (!activity) return;
+        const formSection = document.getElementById('inscription');
+        if (formSection) formSection.scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => {
+            const actSel = document.getElementById('activity');
+            if (actSel) {
+                // Enable option if disabled
+                const opt = actSel.querySelector(`option[value="${activity}"]`);
+                if (opt) opt.disabled = false;
+                actSel.value = activity;
+                actSel.dispatchEvent(new Event('change'));
+            }
+            setTimeout(() => {
+                if (period) {
+                    const perSel = document.getElementById('period');
+                    if (perSel) {
+                        const pOpt = perSel.querySelector(`option[value="${period}"]`);
+                        if (pOpt) pOpt.disabled = false;
+                        perSel.value = period;
+                        perSel.dispatchEvent(new Event('change'));
+                    }
+                }
+                if (swimgroup) {
+                    setTimeout(() => {
+                        const sg = document.getElementById('swimGroup');
+                        if (sg) { sg.value = swimgroup; sg.dispatchEvent(new Event('change')); }
+                    }, 300);
+                }
+            }, 300);
+        }, 600);
+    }
+
+    // Stage cards
     document.querySelectorAll('.places-group-card:not(.full)').forEach(card => {
         card.addEventListener('click', () => {
-            const activity = card.dataset.activity;
-            const period = card.dataset.period;
-            const swimgroup = card.dataset.swimgroup;
-            const formSection = document.getElementById('inscription');
-            if (formSection) formSection.scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => {
-                const actSel = document.getElementById('activity');
-                if (actSel) { actSel.value = activity; actSel.dispatchEvent(new Event('change')); }
-                setTimeout(() => {
-                    if (period) {
-                        const perSel = document.getElementById('period');
-                        if (perSel) { perSel.value = period; perSel.dispatchEvent(new Event('change')); }
-                    }
-                    if (swimgroup) {
-                        setTimeout(() => {
-                            const sg = document.getElementById('swimGroup');
-                            if (sg) { sg.value = swimgroup; sg.dispatchEvent(new Event('change')); }
-                        }, 200);
-                    }
-                }, 200);
-            }, 500);
+            handlePlacesClick(card.dataset.activity, card.dataset.period, card.dataset.swimgroup);
+        });
+    });
+
+    // Natation "Choisir ce groupe" buttons
+    document.querySelectorAll('.places-group-btn[data-activity]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handlePlacesClick(btn.dataset.activity, null, btn.dataset.swimgroup);
         });
     });
 
