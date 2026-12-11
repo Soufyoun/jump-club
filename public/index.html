@@ -613,6 +613,35 @@
         </div>
     </section>
 
+    <!-- PLACES DISPONIBLES -->
+    <section class="section-places" id="places">
+        <div class="container">
+            <span class="section-tag">Places disponibles</span>
+            <h2 class="section-title">Choisissez votre <span class="highlight">activité</span></h2>
+            <p class="section-subtitle" id="placesTimestamp"></p>
+
+            <!-- FILTER TABS -->
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;justify-content:center;">
+                <button class="places-filter active" data-filter="stages">Stages vacances</button>
+                <button class="places-filter" data-filter="natation">Natation</button>
+            </div>
+
+            <!-- STAGES -->
+            <div id="placesStages">
+                <div id="placesStagesContent" style="display:flex;flex-direction:column;gap:24px;">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+
+            <!-- NATATION -->
+            <div id="placesNatation" style="display:none;">
+                <div id="placesNatationContent" style="display:flex;flex-direction:column;gap:24px;">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- INSCRIPTION SECTION -->
     <section class="section-inscription" id="inscription">
         <div class="container">

@@ -79,7 +79,144 @@ async function loadPlaces() {
         if (r.ok) placesData = await r.json();
     } catch (e) { console.error('Places load error:', e); }
 }
-loadPlaces();
+loadPlaces().then(renderPlacesCards);
+
+const stagePeriodsConfig = [
+    { value: 'noel-s2', label: 'Vacances de Noël — Semaine 2', dates: '29 déc. – 2 jan. 2027' },
+    { value: 'carnaval-s1', label: 'Vacances de Carnaval — Semaine 1', dates: 'Février 2027', soon: true },
+    { value: 'paques-s1', label: 'Vacances de Pâques — Semaine 1', dates: 'Avril 2027', soon: true },
+];
+const stageGroupsConfig = {
+    molenbeek: [
+        { activity: 'stage-start-molenbeek', name: 'Jumpy Start', age: '3–4 ans', max: 15 },
+        { activity: 'stage-boost-molenbeek', name: 'Jumpy Boost', age: '5–6 ans', max: 20 },
+        { activity: 'stage-go-molenbeek', name: 'Jumpy Go', age: '7–12 ans', max: 30 },
+    ],
+    uccle: [
+        { activity: 'stage-start-uccle', name: 'Jumpy Start', age: '3–4 ans', max: 15 },
+        { activity: 'stage-boost-uccle', name: 'Jumpy Boost', age: '5–6 ans', max: 20 },
+        { activity: 'stage-go-uccle', name: 'Jumpy Go', age: '7–12 ans', max: 30 },
+    ]
+};
+const natationConfig = {
+    molenbeek: {
+        label: 'Molenbeek',
+        groups: [
+            { swimGroup: 'blanc', name: 'Groupe Blanc', desc: 'Découverte aquatique', max: 6 },
+            { swimGroup: 'jaune', name: 'Groupe Jaune', desc: 'Petite profondeur', max: 7 },
+            { swimGroup: 'dore', name: 'Groupe Doré', desc: 'Transition grande profondeur', max: 7 },
+            { swimGroup: 'rouge', name: 'Groupe Rouge', desc: 'Techniques de nage', max: 8 },
+            { swimGroup: 'vert', name: 'Groupe Vert', desc: 'Perfectionnement', max: 8 },
+        ]
+    },
+    ixelles: {
+        label: 'Ixelles',
+        groups: [
+            { swimGroup: 'debutant', name: 'Débutant', desc: 'Premier contact', max: 7 },
+            { swimGroup: 'moyen', name: 'Moyen', desc: 'Apprentissage des nages', max: 9 },
+            { swimGroup: 'fort', name: 'Grand', desc: 'Perfectionnement', max: 12 },
+        ]
+    }
+};
+
+function renderPlacesCards() {
+    const stagesEl = document.getElementById('placesStagesContent');
+    const natEl = document.getElementById('placesNatationContent');
+    const tsEl = document.getElementById('placesTimestamp');
+    if (!stagesEl || !natEl) return;
+    if (tsEl) tsEl.textContent = 'Places actualisées automatiquement · ' + new Date().toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' });
+
+    // --- STAGES ---
+    stagesEl.innerHTML = '';
+    stagePeriodsConfig.forEach(period => {
+        if (period.soon) {
+            stagesEl.innerHTML += `<div class="places-period-card" style="opacity:0.5;"><div class="places-period-header"><div><div class="places-period-title">${period.label}</div><div class="places-period-dates">${period.dates}</div></div><span style="background:#eee;color:#999;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:600;">Bientôt</span></div></div>`;
+            return;
+        }
+        let html = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">${period.label}</div><div class="places-period-dates">${period.dates}</div></div></div>`;
+        ['molenbeek', 'uccle'].forEach(loc => {
+            const locLabel = loc === 'molenbeek' ? '📍 Molenbeek' : '📍 Uccle';
+            html += `<div class="places-location-label">${locLabel}</div><div class="places-groups">`;
+            stageGroupsConfig[loc].forEach(g => {
+                const info = getPlacesInfo(g.activity, period.value);
+                const remaining = info ? info.remaining : g.max;
+                const total = info ? info.total : g.max;
+                const isFull = remaining <= 0;
+                const colorClass = isFull ? 'red' : remaining <= 3 ? 'red' : remaining <= 5 ? 'orange' : 'green';
+                const groupNum = info && info.group > 1 ? ` <span style="background:#FF6B35;color:#fff;padding:1px 6px;border-radius:8px;font-size:0.7rem;">G${info.group}</span>` : '';
+                html += `<div class="places-group-card ${isFull ? 'full' : ''}" data-activity="${g.activity}" data-period="${period.value}">
+                    <div class="places-group-name">${g.name}${groupNum}</div>
+                    <div class="places-group-age">${g.age}</div>
+                    <div class="places-group-count ${colorClass}">${isFull ? 'COMPLET' : remaining + ' places'}</div>
+                    <div class="places-group-capacity">Capacité : ${total}</div>
+                    ${isFull ? '<span class="places-group-waitlist" onclick="showWaitlistForm()">📋 Liste d\'attente</span>' : '<span class="places-group-btn">Inscrire →</span>'}
+                </div>`;
+            });
+            html += '</div>';
+        });
+        html += '</div>';
+        stagesEl.innerHTML += html;
+    });
+
+    // --- NATATION ---
+    natEl.innerHTML = '';
+    ['molenbeek', 'ixelles'].forEach(loc => {
+        const cfg = natationConfig[loc];
+        const actBase = loc === 'molenbeek' ? 'natation-molenbeek' : 'natation-ixelles';
+        let html = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">Natation — ${cfg.label}</div><div class="places-period-dates">Saison 2026–2027 (sept. – juin)</div></div></div><div class="places-groups">`;
+        cfg.groups.forEach(g => {
+            const remaining = g.max;
+            const colorClass = 'green';
+            html += `<div class="places-group-card" data-activity="${actBase}" data-swimgroup="${g.swimGroup}">
+                <div class="places-group-name">${g.name}</div>
+                <div class="places-group-age">${g.desc}</div>
+                <div class="places-group-count ${colorClass}">${remaining} places</div>
+                <div class="places-group-capacity">Capacité : ${g.max}</div>
+                <span class="places-group-btn">Inscrire →</span>
+            </div>`;
+        });
+        html += '</div></div>';
+        natEl.innerHTML += html;
+    });
+
+    // Click handlers
+    document.querySelectorAll('.places-group-card:not(.full)').forEach(card => {
+        card.addEventListener('click', () => {
+            const activity = card.dataset.activity;
+            const period = card.dataset.period;
+            const swimgroup = card.dataset.swimgroup;
+            const formSection = document.getElementById('inscription');
+            if (formSection) formSection.scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => {
+                const actSel = document.getElementById('activity');
+                if (actSel) { actSel.value = activity; actSel.dispatchEvent(new Event('change')); }
+                setTimeout(() => {
+                    if (period) {
+                        const perSel = document.getElementById('period');
+                        if (perSel) { perSel.value = period; perSel.dispatchEvent(new Event('change')); }
+                    }
+                    if (swimgroup) {
+                        setTimeout(() => {
+                            const sg = document.getElementById('swimGroup');
+                            if (sg) { sg.value = swimgroup; sg.dispatchEvent(new Event('change')); }
+                        }, 200);
+                    }
+                }, 200);
+            }, 500);
+        });
+    });
+
+    // Filter tabs
+    document.querySelectorAll('.places-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.places-filter').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const f = btn.dataset.filter;
+            document.getElementById('placesStages').style.display = f === 'stages' ? '' : 'none';
+            document.getElementById('placesNatation').style.display = f === 'natation' ? '' : 'none';
+        });
+    });
+}
 
 function getPlacesInfo(activity, period) {
     if (!placesData || !placesData.places) return null;

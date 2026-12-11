@@ -2923,3 +2923,68 @@ img { max-width: 100%; height: auto; display: block; }
     font-size: 0.9rem;
     color: #e8590c;
 }
+
+/* --- PLACES DISPONIBLES --- */
+.section-places { padding: 80px 0; background: #f8f9fa; }
+.places-filter {
+    padding: 10px 20px; border-radius: 50px; border: 2px solid var(--orange);
+    background: transparent; color: var(--orange); font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.3s;
+}
+.places-filter.active { background: var(--orange); color: #fff; }
+.places-filter:hover { background: var(--orange); color: #fff; }
+
+.places-period-card {
+    background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.places-period-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+}
+.places-period-title { font-size: 1.1rem; font-weight: 700; color: var(--gray-900); }
+.places-period-dates { font-size: 0.85rem; color: var(--gray-500); }
+.places-period-total {
+    font-size: 0.9rem; font-weight: 600; padding: 4px 12px;
+    border-radius: 20px; background: #E8F5E9; color: #2E7D32;
+}
+.places-period-total.full { background: #FFEBEE; color: #C62828; }
+
+.places-groups {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;
+}
+.places-group-card {
+    border: 2px solid #eee; border-radius: 12px; padding: 16px; text-align: center;
+    cursor: pointer; transition: all 0.3s; position: relative;
+}
+.places-group-card:hover { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,107,53,0.15); }
+.places-group-card.full { opacity: 0.6; cursor: default; border-color: #eee; }
+.places-group-card.full:hover { transform: none; box-shadow: none; border-color: #eee; }
+.places-group-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+.places-group-age { font-size: 0.8rem; color: var(--gray-500); margin-bottom: 8px; }
+.places-group-count {
+    font-size: 1.3rem; font-weight: 800; margin-bottom: 2px;
+}
+.places-group-count.green { color: #2E7D32; }
+.places-group-count.orange { color: #E65100; }
+.places-group-count.red { color: #C62828; }
+.places-group-capacity { font-size: 0.75rem; color: var(--gray-400); }
+.places-group-btn {
+    display: inline-block; margin-top: 10px; padding: 8px 20px; background: var(--orange);
+    color: #fff; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    text-decoration: none; transition: background 0.3s;
+}
+.places-group-btn:hover { background: #e55a2b; }
+.places-group-card.full .places-group-btn { background: #999; }
+.places-group-waitlist {
+    display: inline-block; margin-top: 8px; font-size: 0.8rem;
+    color: var(--orange); font-weight: 600; cursor: pointer;
+}
+
+.places-location-label {
+    font-size: 0.85rem; font-weight: 700; color: var(--orange); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 8px; margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+    .places-groups { grid-template-columns: 1fr; }
+}
