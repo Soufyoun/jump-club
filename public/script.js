@@ -166,8 +166,8 @@ function renderPlacesCards() {
         let html = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">${period.label}</div><div class="places-period-dates">${period.dates}</div></div></div>`;
         const pId = period.value;
         html += `<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
-            <button type="button" class="day-tab active" onclick="switchStageLoc('${pId}','molenbeek')">📍 Molenbeek</button>
-            <button type="button" class="day-tab" onclick="switchStageLoc('${pId}','uccle')">📍 Uccle</button>
+            <button type="button" class="day-tab active" onclick="switchStageLoc('${pId}','molenbeek')">Molenbeek</button>
+            <button type="button" class="day-tab" onclick="switchStageLoc('${pId}','uccle')">Uccle</button>
         </div>`;
         ['molenbeek', 'uccle'].forEach((loc, li) => {
             html += `<div class="stage-loc-content" data-period="${pId}" data-loc="${loc}" style="${li > 0 ? 'display:none;' : ''}"><div class="places-groups">`;
