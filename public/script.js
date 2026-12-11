@@ -112,7 +112,7 @@ function switchIxDay(day) {
 }
 
 const stagePeriodsConfig = [
-    { value: 'noel-s2', label: 'Vacances de Noël — Semaine 2', dates: '29 déc. – 2 jan. 2027' },
+    { value: 'noel-s2', label: 'Vacances de Noël — Semaine 2', dates: '29 déc. – 2 jan. 2027', disabledLocs: ['molenbeek'] },
     { value: 'carnaval-s1', label: 'Vacances de Carnaval — Semaine 1', dates: 'Février 2027', soon: true },
     { value: 'paques-s1', label: 'Vacances de Pâques — Semaine 1', dates: 'Avril 2027', soon: true },
 ];
@@ -125,7 +125,7 @@ const stageGroupsConfig = {
     uccle: [
         { activity: 'stage-start-uccle', name: 'Jumpy Start', age: '3–4 ans', max: 15, mascot: 'assets/jumpy-start-mascotte.png' },
         { activity: 'stage-boost-uccle', name: 'Jumpy Boost', age: '5–6 ans', max: 20, mascot: 'assets/jumpy-boost-mascotte.png' },
-        { activity: 'stage-go-uccle', name: 'Jumpy Go', age: '7–12 ans', max: 30, mascot: 'assets/jumpy-go-mascotte.png' },
+        { activity: 'stage-go-uccle', name: 'Jumpy Go', age: '7–12 ans', max: 30, mascot: 'assets/jumpy-go-mascotte.png', forceFull: { 'noel-s2': true } },
     ]
 };
 const natationConfig = {
@@ -165,18 +165,29 @@ function renderPlacesCards() {
         }
         let html = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">${period.label}</div><div class="places-period-dates">${period.dates}</div></div></div>`;
         const pId = period.value;
+        const disabledLocs = period.disabledLocs || [];
+        const availableLocs = ['molenbeek', 'uccle'].filter(l => !disabledLocs.includes(l));
+        const firstAvail = availableLocs[0] || 'uccle';
         html += `<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
-            <button type="button" class="day-tab active" onclick="switchStageLoc('${pId}','molenbeek')">Molenbeek</button>
-            <button type="button" class="day-tab" onclick="switchStageLoc('${pId}','uccle')">Uccle</button>
+            <button type="button" class="day-tab ${firstAvail === 'molenbeek' ? 'active' : ''} ${disabledLocs.includes('molenbeek') ? 'disabled-tab' : ''}" onclick="${disabledLocs.includes('molenbeek') ? '' : "switchStageLoc('"+pId+"','molenbeek')"}" ${disabledLocs.includes('molenbeek') ? 'style="opacity:0.4;cursor:default;text-decoration:line-through;"' : ''}>Molenbeek${disabledLocs.includes('molenbeek') ? ' (pas de stage)' : ''}</button>
+            <button type="button" class="day-tab ${firstAvail === 'uccle' ? 'active' : ''} ${disabledLocs.includes('uccle') ? 'disabled-tab' : ''}" onclick="${disabledLocs.includes('uccle') ? '' : "switchStageLoc('"+pId+"','uccle')"}" ${disabledLocs.includes('uccle') ? 'style="opacity:0.4;cursor:default;text-decoration:line-through;"' : ''}>Uccle${disabledLocs.includes('uccle') ? ' (pas de stage)' : ''}</button>
         </div>`;
         ['molenbeek', 'uccle'].forEach((loc, li) => {
-            html += `<div class="stage-loc-content" data-period="${pId}" data-loc="${loc}" style="${li > 0 ? 'display:none;' : ''}"><div class="places-groups">`;
+            const isDisabled = disabledLocs.includes(loc);
+            const showByDefault = loc === firstAvail;
+            html += `<div class="stage-loc-content" data-period="${pId}" data-loc="${loc}" style="${showByDefault ? '' : 'display:none;'}"><div class="places-groups">`;
+            if (isDisabled) {
+                html += `<div style="text-align:center;padding:30px;color:#999;font-size:1rem;">Pas de stage à ${loc === 'molenbeek' ? 'Molenbeek' : 'Uccle'} pour cette période</div>`;
+                html += '</div></div>';
+                return;
+            }
             stageGroupsConfig[loc].forEach(g => {
                 const info = getPlacesInfo(g.activity, period.value);
-                const remaining = info ? info.remaining : g.max;
+                const forcedFull = g.forceFull && g.forceFull[period.value];
+                const remaining = forcedFull ? 0 : (info ? info.remaining : g.max);
                 const total = info ? info.total : g.max;
-                const inscribed = info ? info.inscribed : 0;
-                const isFull = remaining <= 0;
+                const inscribed = forcedFull ? total : (info ? info.inscribed : 0);
+                const isFull = forcedFull || remaining <= 0;
                 const pct = Math.min(100, (inscribed / total) * 100);
                 const barColor = isFull ? '#C62828' : pct > 70 ? '#E65100' : '#4CAF50';
                 const countColor = isFull ? '#C62828' : pct > 70 ? '#E65100' : '#2E7D32';
