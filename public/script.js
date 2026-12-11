@@ -118,14 +118,14 @@ const stagePeriodsConfig = [
 ];
 const stageGroupsConfig = {
     molenbeek: [
-        { activity: 'stage-start-molenbeek', name: 'Jumpy Start', age: '3–4 ans', max: 15 },
-        { activity: 'stage-boost-molenbeek', name: 'Jumpy Boost', age: '5–6 ans', max: 20 },
-        { activity: 'stage-go-molenbeek', name: 'Jumpy Go', age: '7–12 ans', max: 30 },
+        { activity: 'stage-start-molenbeek', name: 'Jumpy Start', age: '3–4 ans', max: 15, mascot: 'assets/jumpy-start-mascotte.png' },
+        { activity: 'stage-boost-molenbeek', name: 'Jumpy Boost', age: '5–6 ans', max: 20, mascot: 'assets/jumpy-boost-mascotte.png' },
+        { activity: 'stage-go-molenbeek', name: 'Jumpy Go', age: '7–12 ans', max: 30, mascot: 'assets/jumpy-go-mascotte.png' },
     ],
     uccle: [
-        { activity: 'stage-start-uccle', name: 'Jumpy Start', age: '3–4 ans', max: 15 },
-        { activity: 'stage-boost-uccle', name: 'Jumpy Boost', age: '5–6 ans', max: 20 },
-        { activity: 'stage-go-uccle', name: 'Jumpy Go', age: '7–12 ans', max: 30 },
+        { activity: 'stage-start-uccle', name: 'Jumpy Start', age: '3–4 ans', max: 15, mascot: 'assets/jumpy-start-mascotte.png' },
+        { activity: 'stage-boost-uccle', name: 'Jumpy Boost', age: '5–6 ans', max: 20, mascot: 'assets/jumpy-boost-mascotte.png' },
+        { activity: 'stage-go-uccle', name: 'Jumpy Go', age: '7–12 ans', max: 30, mascot: 'assets/jumpy-go-mascotte.png' },
     ]
 };
 const natationConfig = {
@@ -175,14 +175,24 @@ function renderPlacesCards() {
                 const info = getPlacesInfo(g.activity, period.value);
                 const remaining = info ? info.remaining : g.max;
                 const total = info ? info.total : g.max;
+                const inscribed = info ? info.inscribed : 0;
                 const isFull = remaining <= 0;
-                const colorClass = isFull ? 'red' : remaining <= 3 ? 'red' : remaining <= 5 ? 'orange' : 'green';
-                const groupNum = info && info.group > 1 ? ` <span style="background:#FF6B35;color:#fff;padding:1px 6px;border-radius:8px;font-size:0.7rem;">G${info.group}</span>` : '';
-                html += `<div class="places-group-card ${isFull ? 'full' : ''}" data-activity="${g.activity}" data-period="${period.value}">
-                    <div class="places-group-name">${g.name}${groupNum}</div>
+                const pct = Math.min(100, (inscribed / total) * 100);
+                const barColor = isFull ? '#C62828' : pct > 70 ? '#E65100' : '#4CAF50';
+                const countColor = isFull ? '#C62828' : pct > 70 ? '#E65100' : '#2E7D32';
+                html += `<div class="places-group-card ${isFull ? 'full' : ''}" data-activity="${g.activity}" data-period="${period.value}" style="padding:20px 16px;">
+                    <img src="${g.mascot}" alt="${g.name}" style="width:80px;height:80px;object-fit:contain;margin-bottom:8px;">
+                    <div class="places-group-name" style="font-size:1.1rem;">${g.name}</div>
                     <div class="places-group-age">${g.age}</div>
-                    <div class="places-group-count ${colorClass}">${isFull ? 'COMPLET' : remaining + ' places'}</div>
-                    <div class="places-group-capacity">Capacité : ${total}</div>
+                    <div style="width:100%;margin:12px 0 4px;">
+                        <div style="background:#eee;border-radius:6px;height:10px;overflow:hidden;position:relative;">
+                            <div style="width:${pct}%;height:100%;background:${barColor};border-radius:6px;transition:width 0.5s;"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:4px;">
+                            <span style="font-size:0.8rem;font-weight:700;color:${countColor};">${isFull ? 'COMPLET' : remaining + ' places restantes'}</span>
+                            <span style="font-size:0.75rem;color:#999;">${inscribed}/${total}</span>
+                        </div>
+                    </div>
                     ${isFull ? '<span class="places-group-waitlist" onclick="showWaitlistForm()">📋 Liste d\'attente</span>' : '<span class="places-group-btn">Inscrire →</span>'}
                 </div>`;
             });
