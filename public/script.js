@@ -161,36 +161,92 @@ function renderPlacesCards() {
     // --- NATATION ---
     natEl.innerHTML = '';
 
-    // MOLENBEEK — inscription en ligne
+    const groupColors = {
+        blanc: { bg: '#f5f5f5', border: '#ccc', bar: '#9e9e9e', label: 'Blanc' },
+        jaune: { bg: '#FFF9C4', border: '#FBC02D', bar: '#F9A825', label: 'Jaune' },
+        dore: { bg: '#FFF3E0', border: '#FF8F00', bar: '#FF6F00', label: 'Doré' },
+        rouge: { bg: '#FFEBEE', border: '#E53935', bar: '#C62828', label: 'Rouge' },
+        vert: { bg: '#E8F5E9', border: '#43A047', bar: '#2E7D32', label: 'Vert' },
+        debutant: { bg: '#E3F2FD', border: '#1E88E5', bar: '#1565C0', label: 'Débutant' },
+        moyen: { bg: '#FFF3E0', border: '#FB8C00', bar: '#E65100', label: 'Moyen' },
+        fort: { bg: '#E8F5E9', border: '#43A047', bar: '#2E7D32', label: 'Grand' }
+    };
+
+    const molSlots = [
+        { label: '16h00 – 16h30', duration: '30 minutes' },
+        { label: '16h30 – 17h00', duration: '30 minutes' },
+        { label: '16h00 – 17h00', duration: '60 minutes' }
+    ];
+    const molDays = ['Lundi', 'Vendredi'];
     const molCfg = natationConfig.molenbeek;
-    let molHtml = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Molenbeek</div><div class="places-period-dates">Saison 2026–2027 · Lundi & Vendredi · 16h00–17h00</div></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <span style="background:#E8F5E9;color:#2E7D32;padding:4px 10px;border-radius:8px;font-size:0.8rem;font-weight:600;">16h00 – 17h00 (1h)</span>
-            <span style="background:#E3F2FD;color:#1565C0;padding:4px 10px;border-radius:8px;font-size:0.8rem;font-weight:600;">16h00 – 16h30 (30min)</span>
-            <span style="background:#FFF3E0;color:#E65100;padding:4px 10px;border-radius:8px;font-size:0.8rem;font-weight:600;">16h30 – 17h00 (30min)</span>
-        </div>
-        <div class="places-groups">`;
-    molCfg.groups.forEach(g => {
-        const info = getPlacesInfo('natation-molenbeek__' + g.swimGroup, 'saison-2026-2027');
+
+    function buildGroupRow(g, activity, swimGroup) {
+        const gc = groupColors[swimGroup] || groupColors.blanc;
+        const info = getPlacesInfo(activity + '__' + swimGroup, 'saison-2026-2027');
         const remaining = info ? info.remaining : g.max;
-        const total = info ? info.total : g.max;
-        const groupNum = info && info.group > 1 ? ` <span style="background:#FF6B35;color:#fff;padding:1px 6px;border-radius:8px;font-size:0.7rem;">G${info.group}</span>` : '';
+        const total = info ? (info.totalMax || g.max * 2) : g.max * 2;
+        const inscribed = info ? info.inscribed : 0;
         const isFull = info ? info.full : false;
-        const colorClass = isFull ? 'red' : remaining <= 2 ? 'red' : remaining <= 4 ? 'orange' : 'green';
-        molHtml += `<div class="places-group-card ${isFull ? 'full' : ''}" data-activity="natation-molenbeek" data-swimgroup="${g.swimGroup}">
-            <div class="places-group-name">${g.name}${groupNum}</div>
-            <div class="places-group-age">${g.desc}</div>
-            <div class="places-group-count ${colorClass}">${isFull ? 'COMPLET' : remaining + ' places'}</div>
-            <div class="places-group-capacity">Max : ${g.max} × 2 groupes</div>
-            ${isFull ? '<span class="places-group-waitlist" onclick="showWaitlistForm()">📋 Liste d\'attente</span>' : '<span class="places-group-btn">Inscrire →</span>'}
+        const pct = Math.min(100, (inscribed / total) * 100);
+        const barColor = isFull ? '#C62828' : pct > 70 ? '#E65100' : gc.bar;
+        const countText = isFull ? '<strong style="color:#C62828;">Complet</strong>' : `<strong style="color:${pct > 70 ? '#E65100' : '#2E7D32'};">${remaining} place${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}</strong>`;
+        const btnHtml = isFull
+            ? `<button style="padding:8px 16px;border:2px solid #FF6B35;background:#fff;color:#FF6B35;border-radius:8px;font-weight:600;font-size:0.85rem;cursor:pointer;" onclick="showWaitlistForm()">Liste d'attente</button>`
+            : `<button class="places-group-btn" data-activity="${activity}" data-swimgroup="${swimGroup}" style="border:none;cursor:pointer;">Choisir ce groupe</button>`;
+
+        return `<div style="display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #eee;border-radius:12px;margin-bottom:8px;flex-wrap:wrap;">
+            <div style="width:50px;height:50px;border-radius:50%;background:${gc.bg};border:3px solid ${gc.border};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.7rem;color:${gc.bar};flex-shrink:0;">${gc.label.substring(0,2).toUpperCase()}</div>
+            <div style="min-width:100px;"><div style="font-weight:700;font-size:0.95rem;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${gc.label}</div></div>
+            <div style="flex:1;min-width:180px;">
+                <div style="font-size:0.9rem;margin-bottom:4px;">${countText}</div>
+                <div style="font-size:0.75rem;color:#999;margin-bottom:4px;">Capacité : ${total}</div>
+                <div style="background:#eee;border-radius:4px;height:8px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${barColor};border-radius:4px;transition:width 0.5s;"></div></div>
+            </div>
+            <div style="flex-shrink:0;">${btnHtml}</div>
         </div>`;
+    }
+
+    // MOLENBEEK
+    let molHtml = `<div class="places-period-card">
+        <div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Molenbeek</div><div class="places-period-dates">Saison 2026–2027 · Max 2 groupes par niveau</div></div></div>
+        <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;" id="natDayTabs">
+            ${molDays.map((d, i) => `<button class="places-filter ${i === 0 ? 'active' : ''}" data-day="${d}">${d}</button>`).join('')}
+        </div>`;
+
+    molDays.forEach((day, di) => {
+        molHtml += `<div class="nat-day-content" data-day="${day}" style="${di > 0 ? 'display:none;' : ''}">
+            <h4 style="margin-bottom:12px;color:var(--gray-700);">Les cours du ${day.toLowerCase()}</h4>`;
+        molSlots.forEach((slot, si) => {
+            const slotId = `mol-${day}-${si}`;
+            molHtml += `<div style="border:1px solid #eee;border-radius:12px;margin-bottom:12px;overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;cursor:pointer;background:#fafafa;" onclick="document.getElementById('${slotId}').style.display=document.getElementById('${slotId}').style.display==='none'?'block':'none'">
+                    <div><div style="font-size:1.1rem;font-weight:700;">${slot.label}</div><div style="font-size:0.85rem;color:#999;">${slot.duration} · 5 niveaux</div></div>
+                    <span style="color:#1565C0;font-weight:600;font-size:0.9rem;">Voir les places par groupe +</span>
+                </div>
+                <div id="${slotId}" style="display:none;padding:12px 20px 16px;">`;
+            molCfg.groups.forEach(g => {
+                molHtml += buildGroupRow(g, 'natation-molenbeek', g.swimGroup);
+            });
+            molHtml += `</div></div>`;
+        });
+        molHtml += '</div>';
     });
-    molHtml += '</div></div>';
+    molHtml += '</div>';
     natEl.innerHTML += molHtml;
+
+    // Day tab switching
+    document.querySelectorAll('#natDayTabs .places-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#natDayTabs .places-filter').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.nat-day-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll(`.nat-day-content[data-day="${btn.dataset.day}"]`).forEach(el => el.style.display = '');
+        });
+    });
 
     // IXELLES — inscription par téléphone
     const ixCfg = natationConfig.ixelles;
-    let ixHtml = `<div class="places-period-card"><div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Ixelles</div><div class="places-period-dates">Saison 2026–2027</div></div><span style="background:#E3F2FD;color:#1565C0;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:600;">📞 Inscription par téléphone</span></div>
+    let ixHtml = `<div class="places-period-card" style="margin-top:24px;"><div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Ixelles</div><div class="places-period-dates">Saison 2026–2027</div></div><span style="background:#E3F2FD;color:#1565C0;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:600;">📞 Inscription par téléphone</span></div>
         <div style="margin-bottom:16px;">
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                 <span style="background:#f0f0f0;padding:6px 12px;border-radius:8px;font-size:0.85rem;">🗓 Vendredi 19h30 – 20h30</span>
@@ -198,18 +254,17 @@ function renderPlacesCards() {
                 <span style="background:#f0f0f0;padding:6px 12px;border-radius:8px;font-size:0.85rem;">🗓 Dimanche 10h00 – 12h00</span>
             </div>
             <p style="font-size:0.85rem;color:#666;margin:4px 0;">Cours adultes disponibles le vendredi (2e demi-heure)</p>
-        </div>
-        <div class="places-groups">`;
+        </div>`;
     ixCfg.groups.forEach(g => {
-        ixHtml += `<div class="places-group-card" style="cursor:default;" onclick="window.open('https://wa.me/32490214450?text=Bonjour ! Je souhaite inscrire mon enfant en natation à Ixelles, niveau ${g.name}.','_blank')">
-            <div class="places-group-name">${g.name}</div>
-            <div class="places-group-age">${g.desc}</div>
-            <div class="places-group-count green">${g.max} places</div>
-            <div class="places-group-capacity">Capacité : ${g.max}</div>
-            <span class="places-group-btn" style="background:#25D366;">📞 Contacter</span>
+        const gc = groupColors[g.swimGroup] || groupColors.debutant;
+        ixHtml += `<div style="display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #eee;border-radius:12px;margin-bottom:8px;flex-wrap:wrap;">
+            <div style="width:50px;height:50px;border-radius:50%;background:${gc.bg};border:3px solid ${gc.border};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.7rem;color:${gc.bar};flex-shrink:0;">${gc.label.substring(0,2).toUpperCase()}</div>
+            <div style="min-width:100px;"><div style="font-weight:700;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${g.desc}</div></div>
+            <div style="flex:1;min-width:140px;"><div style="font-size:0.9rem;"><strong style="color:#2E7D32;">${g.max} places</strong></div><div style="font-size:0.75rem;color:#999;">Capacité : ${g.max}</div></div>
+            <button onclick="window.open('https://wa.me/32490214450?text=Bonjour ! Je souhaite inscrire mon enfant en natation à Ixelles, niveau ${g.name}.','_blank')" style="padding:8px 16px;background:#25D366;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:0.85rem;cursor:pointer;">📞 Contacter</button>
         </div>`;
     });
-    ixHtml += '</div></div>';
+    ixHtml += '</div>';
     natEl.innerHTML += ixHtml;
 
     // Click handlers
