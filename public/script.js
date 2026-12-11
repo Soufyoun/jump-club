@@ -214,7 +214,7 @@ function renderPlacesCards() {
 
         return `<div style="display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #eee;border-radius:12px;margin-bottom:8px;flex-wrap:wrap;">
             ${gc.cap ? '<img src="'+gc.cap+'" alt="'+gc.label+'" style="width:55px;height:55px;object-fit:contain;flex-shrink:0;">' : '<div style="width:50px;height:50px;border-radius:50%;background:'+gc.bg+';border:3px solid '+gc.border+';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.7rem;color:'+gc.bar+';flex-shrink:0;">'+gc.label.substring(0,2).toUpperCase()+'</div>'}
-            <div style="min-width:100px;"><div style="font-weight:700;font-size:0.95rem;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${gc.label}</div></div>
+            <div style="min-width:100px;"><div style="font-weight:700;font-size:0.95rem;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${g.desc}</div></div>
             <div style="flex:1;min-width:180px;">
                 <div style="font-size:0.9rem;margin-bottom:4px;">${countText}</div>
                 <div style="font-size:0.75rem;color:#999;margin-bottom:4px;">Capacité : ${total}</div>
@@ -284,7 +284,7 @@ function renderPlacesCards() {
         const gc = groupColors[g.swimGroup] || groupColors.debutant;
         return `<div style="display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #eee;border-radius:12px;margin-bottom:8px;flex-wrap:wrap;">
             ${gc.cap ? '<img src="'+gc.cap+'" alt="'+gc.label+'" style="width:55px;height:55px;object-fit:contain;flex-shrink:0;">' : '<div style="width:50px;height:50px;border-radius:50%;background:'+gc.bg+';border:3px solid '+gc.border+';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.7rem;color:'+gc.bar+';flex-shrink:0;">'+gc.label.substring(0,2).toUpperCase()+'</div>'}
-            <div style="min-width:100px;"><div style="font-weight:700;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${gc.label}</div></div>
+            <div style="min-width:100px;"><div style="font-weight:700;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${g.desc}</div></div>
             <div style="flex:1;min-width:140px;">
                 <div style="font-size:0.9rem;"><strong style="color:#2E7D32;">${g.max} places</strong></div>
                 <div style="font-size:0.75rem;color:#999;">Capacité : ${g.max}</div>
