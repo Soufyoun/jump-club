@@ -180,11 +180,11 @@ function renderPlacesCards() {
     natEl.innerHTML = '';
 
     const groupColors = {
-        blanc: { bg: '#f5f5f5', border: '#ccc', bar: '#9e9e9e', label: 'Blanc' },
-        jaune: { bg: '#FFF9C4', border: '#FBC02D', bar: '#F9A825', label: 'Jaune' },
-        dore: { bg: '#FFF3E0', border: '#FF8F00', bar: '#FF6F00', label: 'Doré' },
-        rouge: { bg: '#FFEBEE', border: '#E53935', bar: '#C62828', label: 'Rouge' },
-        vert: { bg: '#E8F5E9', border: '#43A047', bar: '#2E7D32', label: 'Vert' },
+        blanc: { bg: '#f5f5f5', border: '#ccc', bar: '#9e9e9e', label: 'Blanc', cap: 'assets/jump_swim_blanc_transparent.png' },
+        jaune: { bg: '#FFF9C4', border: '#FBC02D', bar: '#F9A825', label: 'Jaune', cap: 'assets/jump_swim_jaune_transparent.png' },
+        dore: { bg: '#FFF3E0', border: '#FF8F00', bar: '#FF6F00', label: 'Doré', cap: 'assets/jump_swim_dore_transparent.png' },
+        rouge: { bg: '#FFEBEE', border: '#E53935', bar: '#C62828', label: 'Rouge', cap: 'assets/jump_swim_rouge_transparent.png' },
+        vert: { bg: '#E8F5E9', border: '#43A047', bar: '#2E7D32', label: 'Vert', cap: 'assets/jump_swim_vert_transparent.png' },
         debutant: { bg: '#E3F2FD', border: '#1E88E5', bar: '#1565C0', label: 'Débutant' },
         moyen: { bg: '#FFF3E0', border: '#FB8C00', bar: '#E65100', label: 'Moyen' },
         fort: { bg: '#E8F5E9', border: '#43A047', bar: '#2E7D32', label: 'Grand' }
@@ -213,7 +213,7 @@ function renderPlacesCards() {
             : `<button class="places-group-btn" data-activity="${activity}" data-swimgroup="${swimGroup}" style="border:none;cursor:pointer;">Choisir ce groupe</button>`;
 
         return `<div style="display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #eee;border-radius:12px;margin-bottom:8px;flex-wrap:wrap;">
-            <div style="width:50px;height:50px;border-radius:50%;background:${gc.bg};border:3px solid ${gc.border};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.7rem;color:${gc.bar};flex-shrink:0;">${gc.label.substring(0,2).toUpperCase()}</div>
+            ${gc.cap ? '<img src="'+gc.cap+'" alt="'+gc.label+'" style="width:55px;height:55px;object-fit:contain;flex-shrink:0;">' : '<div style="width:50px;height:50px;border-radius:50%;background:'+gc.bg+';border:3px solid '+gc.border+';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.7rem;color:'+gc.bar+';flex-shrink:0;">'+gc.label.substring(0,2).toUpperCase()+'</div>'}
             <div style="min-width:100px;"><div style="font-weight:700;font-size:0.95rem;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${gc.label}</div></div>
             <div style="flex:1;min-width:180px;">
                 <div style="font-size:0.9rem;margin-bottom:4px;">${countText}</div>
@@ -283,7 +283,7 @@ function renderPlacesCards() {
     function buildIxGroupRow(g) {
         const gc = groupColors[g.swimGroup] || groupColors.debutant;
         return `<div style="display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #eee;border-radius:12px;margin-bottom:8px;flex-wrap:wrap;">
-            <div style="width:50px;height:50px;border-radius:50%;background:${gc.bg};border:3px solid ${gc.border};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.7rem;color:${gc.bar};flex-shrink:0;">${gc.label.substring(0,2).toUpperCase()}</div>
+            ${gc.cap ? '<img src="'+gc.cap+'" alt="'+gc.label+'" style="width:55px;height:55px;object-fit:contain;flex-shrink:0;">' : '<div style="width:50px;height:50px;border-radius:50%;background:'+gc.bg+';border:3px solid '+gc.border+';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.7rem;color:'+gc.bar+';flex-shrink:0;">'+gc.label.substring(0,2).toUpperCase()+'</div>'}
             <div style="min-width:100px;"><div style="font-weight:700;">${g.name}</div><div style="font-size:0.8rem;color:#999;">${gc.label}</div></div>
             <div style="flex:1;min-width:140px;">
                 <div style="font-size:0.9rem;"><strong style="color:#2E7D32;">${g.max} places</strong></div>
