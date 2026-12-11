@@ -181,9 +181,9 @@ function renderPlacesCards() {
                 const barColor = isFull ? '#C62828' : pct > 70 ? '#E65100' : '#4CAF50';
                 const countColor = isFull ? '#C62828' : pct > 70 ? '#E65100' : '#2E7D32';
                 html += `<div class="places-group-card ${isFull ? 'full' : ''}" data-activity="${g.activity}" data-period="${period.value}" style="padding:20px 16px;">
-                    <img src="${g.mascot}" alt="${g.name}" style="width:80px;height:80px;object-fit:contain;margin-bottom:8px;">
-                    <div class="places-group-name" style="font-size:1.1rem;">${g.name}</div>
-                    <div class="places-group-age">${g.age}</div>
+                    <img src="${g.mascot}" alt="${g.name}" style="width:90px;height:90px;object-fit:contain;margin-bottom:8px;">
+                    <div class="places-group-name" style="font-size:1.4rem;">${g.name}</div>
+                    <div class="places-group-age" style="font-size:1rem;margin-bottom:4px;">${g.age}</div>
                     <div style="width:100%;margin:12px 0 4px;">
                         <div style="background:#eee;border-radius:6px;height:10px;overflow:hidden;position:relative;">
                             <div style="width:${pct}%;height:100%;background:${barColor};border-radius:6px;transition:width 0.5s;"></div>
