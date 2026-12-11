@@ -210,7 +210,7 @@ function renderPlacesCards() {
     let molHtml = `<div class="places-period-card">
         <div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Molenbeek</div><div class="places-period-dates">Saison 2026–2027 · Max 2 groupes par niveau</div></div></div>
         <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;" id="natDayTabs">
-            ${molDays.map((d, i) => `<button type="button" class="places-filter ${i === 0 ? 'active' : ''}" data-day="${d}">${d}</button>`).join('')}
+            ${molDays.map((d, i) => `<button type="button" class="day-tab ${i === 0 ? 'active' : ''}" data-day="${d}">${d}</button>`).join('')}
         </div>`;
 
     molDays.forEach((day, di) => {
@@ -235,9 +235,9 @@ function renderPlacesCards() {
     natEl.innerHTML += molHtml;
 
     // Day tab switching
-    document.querySelectorAll('#natDayTabs .places-filter').forEach(btn => {
+    document.querySelectorAll('#natDayTabs .day-tab').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('#natDayTabs .places-filter').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('#natDayTabs .day-tab').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             document.querySelectorAll('.nat-day-content').forEach(el => el.style.display = 'none');
             document.querySelectorAll(`.nat-day-content[data-day="${btn.dataset.day}"]`).forEach(el => el.style.display = '');
@@ -287,7 +287,7 @@ function renderPlacesCards() {
     let ixHtml = `<div class="places-period-card" style="margin-top:24px;">
         <div class="places-period-header"><div><div class="places-period-title">🏊 Natation — Ixelles</div><div class="places-period-dates">Saison 2026–2027 · Inscription par téléphone</div></div><span style="background:#E3F2FD;color:#1565C0;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:600;">📞 Par téléphone</span></div>
         <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;" id="ixDayTabs">
-            ${ixDays.map((d, i) => `<button type="button" class="places-filter ${i === 0 ? 'active' : ''}" data-ixday="${d}">${d}</button>`).join('')}
+            ${ixDays.map((d, i) => `<button type="button" class="day-tab ${i === 0 ? 'active' : ''}" data-ixday="${d}">${d}</button>`).join('')}
         </div>`;
 
     ixDays.forEach((day, di) => {
@@ -312,9 +312,9 @@ function renderPlacesCards() {
     natEl.innerHTML += ixHtml;
 
     // Ixelles day tab switching
-    document.querySelectorAll('#ixDayTabs .places-filter').forEach(btn => {
+    document.querySelectorAll('#ixDayTabs .day-tab').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('#ixDayTabs .places-filter').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('#ixDayTabs .day-tab').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             document.querySelectorAll('.ix-day-content').forEach(el => el.style.display = 'none');
             document.querySelectorAll(`.ix-day-content[data-ixday="${btn.dataset.ixday}"]`).forEach(el => el.style.display = '');
