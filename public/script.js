@@ -131,8 +131,8 @@ const natationConfig = {
         label: 'Ixelles',
         groups: [
             { swimGroup: 'debutant', name: 'Groupe Blanc', desc: 'Débutant', max: 7 },
-            { swimGroup: 'moyen', name: 'Groupe Jaune', desc: 'Moyen', max: 9 },
-            { swimGroup: 'fort', name: 'Groupe Vert', desc: 'Grand', max: 12 },
+            { swimGroup: 'moyen', name: 'Groupe Jaune', desc: 'Intermédiaire', max: 9 },
+            { swimGroup: 'fort', name: 'Groupe Vert', desc: 'Confirmé', max: 12 },
         ]
     }
 };
