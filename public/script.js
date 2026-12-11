@@ -121,8 +121,8 @@ const natationConfig = {
         label: 'Molenbeek',
         groups: [
             { swimGroup: 'blanc', name: 'Groupe Blanc', desc: 'Découverte aquatique', max: 6 },
-            { swimGroup: 'jaune', name: 'Groupe Jaune', desc: 'Petite profondeur', max: 7 },
             { swimGroup: 'dore', name: 'Groupe Doré', desc: 'Transition grande profondeur', max: 7 },
+            { swimGroup: 'jaune', name: 'Groupe Jaune', desc: 'Petite profondeur', max: 7 },
             { swimGroup: 'rouge', name: 'Groupe Rouge', desc: 'Techniques de nage', max: 8 },
             { swimGroup: 'vert', name: 'Groupe Vert', desc: 'Perfectionnement', max: 8 },
         ]
@@ -551,8 +551,8 @@ if (_actSelect && _perSelect) {
                 const groups = [
                     { value: '', text: 'Choisir un groupe', disabled: true, selected: true },
                     { value: 'blanc', text: 'Groupe Blanc — Découverte du milieu aquatique, immersion, flottaison' },
-                    { value: 'jaune', text: 'Groupe Jaune — Autonomie en petite profondeur, préparation grande profondeur' },
                     { value: 'dore', text: 'Groupe Doré — Transition vers la grande profondeur, consolidation des acquis' },
+                    { value: 'jaune', text: 'Groupe Jaune — Autonomie en petite profondeur, préparation grande profondeur' },
                     { value: 'rouge', text: 'Groupe Rouge — Techniques de nage en grande profondeur (crawl, dos, brasse)' },
                     { value: 'vert', text: 'Groupe Vert — Maîtrise en grande profondeur, perfectionnement, initiation papillon' }
                 ];
@@ -569,8 +569,8 @@ if (_actSelect && _perSelect) {
                 const groups = [
                     { value: '', text: 'Choisir un groupe', disabled: true, selected: true },
                     { value: 'blanc', text: 'Groupe Blanc — Découverte du milieu aquatique, immersion, flottaison' },
-                    { value: 'jaune', text: 'Groupe Jaune — Autonomie en petite profondeur, préparation grande profondeur' },
                     { value: 'dore', text: 'Groupe Doré — Transition vers la grande profondeur, consolidation des acquis' },
+                    { value: 'jaune', text: 'Groupe Jaune — Autonomie en petite profondeur, préparation grande profondeur' },
                     { value: 'rouge', text: 'Groupe Rouge — Techniques de nage en grande profondeur (crawl, dos, brasse)' },
                     { value: 'vert', text: 'Groupe Vert — Maîtrise en grande profondeur, perfectionnement, initiation papillon' }
                 ];
