@@ -38,31 +38,41 @@ module.exports = async (req, res) => {
             counts[key] = (counts[key] || 0) + 1;
         });
 
+        // Max groupes par activité (natation = 2 groupes max, stages = 1)
+        const maxGroups = {};
+        for (const key of Object.keys(capacities)) {
+            maxGroups[key] = key.startsWith('natation') ? 2 : 1;
+        }
+
         // Calculer les places restantes
         const result = {};
         for (const [activity, max] of Object.entries(capacities)) {
             result[activity] = {};
-            // Pour chaque période active
+            const mg = maxGroups[activity] || 1;
+            const totalMax = max * mg;
+
             const periods = Object.keys(counts)
                 .filter(k => k.startsWith(activity + '__'))
                 .map(k => k.split('__')[1]);
 
-            // Ajouter aussi les périodes connues même si 0 inscriptions
-            const allPeriods = new Set([...periods, 'noel-s2']);
+            const allPeriods = new Set([...periods, 'noel-s2', 'saison-2026-2027']);
 
             allPeriods.forEach(period => {
                 const key = `${activity}__${period}`;
                 const count = counts[key] || 0;
-                const remaining = Math.max(0, max - count);
-                const groupNum = Math.floor(count / max) + 1;
-                const spotsInCurrentGroup = max - (count % max);
+                const groupNum = Math.min(Math.floor(count / max) + 1, mg + 1);
+                const isFull = count >= totalMax;
+                const spotsLeft = isFull ? 0 : max - (count % max);
+                const remaining = (spotsLeft === max && count > 0 && count % max === 0) ? (count >= totalMax ? 0 : max) : spotsLeft;
 
                 result[activity][period] = {
                     total: max,
+                    totalMax,
+                    maxGroups: mg,
                     inscribed: count,
-                    remaining: spotsInCurrentGroup === max && count > 0 && count % max === 0 ? max : spotsInCurrentGroup,
-                    group: groupNum,
-                    full: remaining <= 0 && count % max === 0 && count > 0
+                    remaining,
+                    group: Math.min(groupNum, mg),
+                    full: isFull
                 };
             });
         }
